@@ -65,6 +65,57 @@ One item:
 Full example: [`examples/example-shop-feed.json`](examples/example-shop-feed.json)
 Full spec: [`SPEC.md`](SPEC.md)
 
+## Validate a feed
+
+Python 3, no dependencies:
+
+```bash
+python3 validate.py examples/example-shop-feed.json
+python3 validate.py https://your-shop.com/agent-feed.json
+```
+
+Checks required fields, expiry (stale feeds fail), types, and estimated tokens per item. Prints `PASS`/`FAIL` with clear errors; exit code 0 = pass, 1 = fail.
+
+## Run the demo
+
+Example shop + reader, Python 3, no dependencies. Two terminals:
+
+```bash
+# terminal 1: a tiny live shop
+python3 example_shop.py --port 8000
+
+# terminal 2: an agent querying it instead of scraping
+python3 reader.py http://127.0.0.1:8000 --q shoes --size 10 --max-price 100 --in-stock
+```
+
+The shop serves discovery at `/.well-known/agent-feed.json`, filtered search at `/agent-feed/items?q=&category=&size=&color=&min_price=&max_price=&in_stock=&limit=`, one item at `/agent-feed/items/{id}`, a static snapshot at `/agent-feed.json`, and a human page at `/` so you can see what scraping would have to read.
+
+The reader also takes a snapshot URL or a local feed file:
+
+```bash
+python3 reader.py http://127.0.0.1:8000/agent-feed.json --color black
+python3 reader.py examples/example-shop-feed.json --in-stock
+```
+
+Demo result: 2 matches in ~189 tokens (~94/item) vs an estimated 10,000–30,000 tokens scraping the human pages — about 98% fewer tokens.
+
+Token counts here are the validator's conservative estimate (~4 characters per token; example feed averages 92 tokens/item). Measured with a real AI tokenizer, the same example came out roughly 50% lower (~46 tokens/item). Actual counts vary by model and product data — treat both as examples, not guarantees.
+
+## Tiny shop? CSV to feed
+
+No server needed. Put products in a CSV (see [`examples/products.csv`](examples/products.csv)), generate a static snapshot, publish it at `https://your-shop.com/agent-feed.json`:
+
+```bash
+python3 csv_adapter.py examples/products.csv \
+    --store-name "Example Shoes" \
+    --store-url https://example-shoes.com \
+    --currency USD \
+    --out agent-feed.json
+python3 validate.py agent-feed.json
+```
+
+Sizes/colors are semicolon-separated (`9;10;11`), empty optional cells are omitted, and timestamps are generated fresh (feed expires in 1 hour by default; re-run to refresh, `--expires-hours` to change).
+
 ## Rules
 
 - **Facts only.** No HTML, no marketing text, no prompt instructions in the feed.
