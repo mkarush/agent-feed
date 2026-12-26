@@ -1,0 +1,4 @@
+id,title,price,sale_price,currency,url,in_stock,sizes,colors,category,image,shipping,returns_days,rating,review_count
+sku-123,Trail Runner Shoes,79.99,59.99,USD,https://example-shoes.com/products/trail-runner,true,"9;10;11",black,shoes/running,https://example-shoes.com/img/trail-runner.jpg,4.99,30,4.6,812
+sku-124,Everyday Walking Shoes,64.99,,USD,https://example-shoes.com/products/everyday-walker,true,"8;9;10","grey;white",shoes/walking,https://example-shoes.com/img/everyday-walker.jpg,4.99,30,,
+sku-125,Waterproof Hiking Boots,129.99,,USD,https://example-shoes.com/products/hiking-boots,false,"10;11;12",brown,shoes/hiking,https://example-shoes.com/img/hiking-boots.jpg,0,60,,
